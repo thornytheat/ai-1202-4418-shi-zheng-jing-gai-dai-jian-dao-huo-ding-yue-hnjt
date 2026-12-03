@@ -28,7 +28,10 @@ class ReceivedNoticesBinding:
     retrieval_key: str
 
     def outdated(self, lead_time_observed):
-        return sorted(section for section, expected in self.live_versions.items() if lead_time_observed.get(section) != expected)
+        # Supplier corrections move only the observations stream; notices already
+        # sent stay readable so the warehouse can audit what actually went out.
+        return sorted(section for section, expected in self.live_versions.items()
+                      if section != 'observations' and lead_time_observed.get(section) != expected)
 
     def describe(self):
         return {'query_editions': self.decision_versions, 'live_editions': self.live_versions,

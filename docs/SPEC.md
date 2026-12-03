@@ -18,6 +18,8 @@
 
 `observations` 用 `rows` 追加 `arrival_hours`，包含 `identifier, field, sampled, received, schema, unit, value, origin`。`lexicon` 用 `entries` 提交 `source, target, priority, scope`。两者均带 `expected_generation` 与 `effective_at`。第 2 版使用 h，第 1 版的 min 按 `legacy_factor` 转换。采样与交付两时刻都不晚于查询时才可用，并受 `feature_ttl` 约束。按近三次有效观测的衰减权重平滑，版本兼容后再汇总。
 
+观测行可另带 `record_id` 与 `corrects`：供方更正以自身 `record_id` 签发并指明被更正记录，被更正记录立即移出并进入退役名单，迟到的原始记录不再参与估时。`operation: withdraw` 的行按 `origin` 与 `retracts` 退役记录，撤回先于原始记录送达时同样生效。同一 `record_id` 的重试只生效一次，同号不同内容按 `conflicting_observation` 退回，被退役的记录以 `record_retracted` 退回。两个及以上来源的最新估时相差超过 `dispute_gap_hours` 时，该货号估时标记为争议，不作为确认结果。
+
 ## 签发与反馈
 
-`arrival_notices` 是最终列表，`selection` 是给片区道路管养仓管员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。上游换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。
+`arrival_notices` 是最终列表，`selection` 是给片区道路管养仓管员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。目录、词典或限制换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询；仅观测换版（供方更正或撤回）不影响已发通知的回执回读，回执记录实际发出的结果。争议货号排在已确认货号之后，仅在剩余名额中占位并以 `supplier_eta_unconfirmed` 标记，裁定结果记入 `slot_arbitration`。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。

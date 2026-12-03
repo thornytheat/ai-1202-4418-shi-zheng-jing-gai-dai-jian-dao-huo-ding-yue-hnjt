@@ -28,5 +28,9 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/coverwatch/replacement_search/matching.py` | `tests/test_replacement_search.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/coverwatch/replacement_search/service.py` | `tests/test_replacement_search.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/coverwatch/received_notices/audit.py` | `tests/test_received_notices.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-56 | 供方更正与发提醒并发 | 名单混用更正前后的估时 | 查询在同一事务内读取单一观测代际，更正随版本原子生效，已发通知回执仍可回读 | `src/coverwatch/arrival_feed/history.py` `src/coverwatch/received_notices/contracts.py` | `tests/test_corrections.py::TestCorrectionFlow::test_concurrent_correction_and_sending_stay_consistent` |
+| TRAP-58 | 撤回先于原始记录送达 | 迟到的原始记录重新参与估时 | 退役名单随观测版本持久化并按来源与记录编号核对 | `src/coverwatch/arrival_feed/history.py` | `tests/test_arrival_feed.py::TestCorrections::test_retraction_before_original_blocks_late_record` |
+| TRAP-60 | 同一笔更正重试 | 重复更正多次生效 | 按来源与记录编号去重，重试不再推进观测世代 | `src/coverwatch/arrival_feed/history.py` | `tests/test_arrival_feed.py::TestCorrections::test_correction_retry_is_applied_once` |
+| TRAP-62 | 两家供方估时互相矛盾 | 矛盾估时当成确认结果占用名额 | 标记争议、让位已确认货号，裁定与实发结果写入回执 | `src/coverwatch/subscription_order/selection.py` | `tests/test_subscription_order.py::TestDecision::test_disputed_eta_yields_last_slot_to_confirmed` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

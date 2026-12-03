@@ -23,7 +23,8 @@ class SubscriptionOrderLine:
         return {'identifier': cover_record.stock_reference, 'title': cover_record.replacement_label, 'source': cover_record.source,
                 'district': cover_record.stock_district, 'category': cover_record.bearing_class, 'quantity': self.quantity,
                 'reason': self.reason, 'capacity': cover_record.in_stock, 'span_mm': cover_record.frame_span_mm,
-                'until': cover_record.reserved_until, 'signals': self.candidate.feature.describe(),
+                'until': cover_record.reserved_until, 'confirmed': not self.candidate.feature.dispute,
+                'signals': self.candidate.feature.describe(),
                 'retrieval': self.candidate.match.describe()}
 
 

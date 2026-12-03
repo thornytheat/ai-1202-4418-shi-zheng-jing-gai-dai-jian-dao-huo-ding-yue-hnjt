@@ -7,8 +7,9 @@ class ArrivalFeedObservations:
 
     def append(self, stockbook_transaction, restock_notice_form):
         latest = stockbook_transaction.edition('observations')
-        stockbook_rows, restock_notice_rejects = reconcile(latest.value or (), restock_notice_form.get('rows'))
-        actual = stockbook_transaction.append('observations', restock_notice_form.get('expected_generation'), restock_notice_form.get('effective_at'), stockbook_rows)
+        stockbook_rows, retired, restock_notice_rejects = reconcile(latest.value or (), restock_notice_form.get('rows'))
+        actual = stockbook_transaction.append('observations', restock_notice_form.get('expected_generation'), restock_notice_form.get('effective_at'),
+                        {'rows': stockbook_rows, 'retired': retired})
         return {'edition': actual.marker, 'stored': len(stockbook_rows), 'rejected': restock_notice_rejects}
 
     def at(self, stockbook_transaction, cover_entries, as_of):

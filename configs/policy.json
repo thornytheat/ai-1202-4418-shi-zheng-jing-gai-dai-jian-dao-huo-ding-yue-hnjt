@@ -15,6 +15,7 @@
   "preferred_observer": "registered",
   "quantile_pct": 70,
   "half_life": 75,
+  "dispute_gap_hours": 6,
   "event_horizon": 604800,
   "actions": [
     "acknowledge"

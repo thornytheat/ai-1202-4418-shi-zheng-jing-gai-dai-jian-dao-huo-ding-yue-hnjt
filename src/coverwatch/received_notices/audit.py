@@ -68,4 +68,4 @@ def pick_totals(picks):
 def outcome_view(picks, stock_request, stockbook_data):
     keys = stockbook_data.get('delivery_keys', {})
     return {'notice_spool': [{'key': keys[item['identifier']], 'supplier': item['source'],
-                              'arrival_hours': item['signals']['value']} for item in picks]}
+                              'arrival_hours': item['signals']['value'], 'confirmed': item['confirmed']} for item in picks]}

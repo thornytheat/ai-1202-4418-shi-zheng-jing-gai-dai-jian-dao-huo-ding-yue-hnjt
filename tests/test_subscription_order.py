@@ -62,3 +62,31 @@ class TestDecision(unittest.TestCase):
         for item in documents:
             self.assertEqual(item['signals']['value'], observed[item['identifier']])
             self.assertTrue(item['reason'])
+
+    def disputed(self, index):
+        return replace(self.candidates[index],
+                       feature=ArrivalFeedFeature(1.0, 'weighted', 0, None, (), (('acme', 1.0), ('globex', 30.0))))
+
+    def test_disputed_eta_yields_last_slot_to_confirmed(self):
+        confirmed = self.candidates[0]
+        disputed = self.disputed(1)
+        result = self.decide((disputed, confirmed), view=replace(self.view, limit=1))
+        self.assertEqual([line.candidate.stock_reference for line in result.lines], [confirmed.stock_reference])
+        self.assertEqual(result.details['slot_arbitration'],
+                         ({'identifier': disputed.stock_reference, 'ruling': 'released', 'reason': 'supplier_eta_disputed'},))
+
+    def test_disputed_holds_idle_slot_but_is_marked_unconfirmed(self):
+        disputed = self.disputed(1)
+        result = self.decide((disputed,), view=replace(self.view, limit=1))
+        self.assertEqual(result.status, 'arrival_notice_ready')
+        line = result.lines[0]
+        self.assertEqual(line.reason, 'supplier_eta_unconfirmed')
+        self.assertFalse(line.describe()['confirmed'])
+        self.assertEqual(result.details['slot_arbitration'][0]['ruling'], 'held_unconfirmed')
+        self.assertEqual(result.reasons['supplier_eta_disputed'], 1)
+
+    def test_confirmed_lines_keep_standard_reason(self):
+        result = self.decide()
+        self.assertTrue(all(line.reason == 'subscriber_has_not_received_notice' for line in result.lines))
+        self.assertEqual(result.details['slot_arbitration'], ())
+        self.assertTrue(all(item['confirmed'] for item in result.describe()['items']))
